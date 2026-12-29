@@ -41,6 +41,8 @@ int main(int argc, char *argv[]){ // changed
     int flip_vertical = 0;
     int rotation = 0;
     double zoom = 1.0;
+    int brightness = 0;
+    double contrast = 1.0;
     int redraw = 1;
 
     
@@ -83,6 +85,26 @@ int main(int argc, char *argv[]){ // changed
                 }
                 if(event.key.keysym.sym == SDLK_0){
                     zoom = 1.0;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_b){
+                    brightness += 15;
+                    if(brightness > 200) brightness = 200;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_n){
+                    brightness -= 15;
+                    if(brightness < -200) brightness = -200;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_c){
+                    contrast += 0.1;
+                    if(contrast > 3.0) contrast = 3.0;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_x){
+                    contrast -= 0.1;
+                    if(contrast < 0.2) contrast = 0.2;
                     redraw = 1;
                 }
             }
@@ -132,6 +154,24 @@ int main(int argc, char *argv[]){ // changed
                         g = 255 - g;
                         b = 255 - b;
                     }
+
+                    int rr = (int)((r - 128) * contrast + 128 + brightness);
+                    int gg = (int)((g - 128) * contrast + 128 + brightness);
+                    int bb = (int)((b - 128) * contrast + 128 + brightness);
+
+                    if(rr < 0) rr = 0;
+                    if(rr > 255) rr = 255;
+
+                    if(gg < 0) gg = 0;
+                    if(gg > 255) gg = 255;
+
+                    if(bb < 0) bb = 0;
+                    if(bb > 255) bb = 255;
+
+                    r = (Uint8)rr;
+                    g = (Uint8)gg;
+                    b = (Uint8)bb;
+
                     pixel.x = x;
                     pixel.y = y;
                     SDL_FillRect(psurface, &pixel, SDL_MapRGB(psurface->format, r, g, b));
