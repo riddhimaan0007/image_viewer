@@ -39,6 +39,7 @@ int main(int argc, char *argv[]){ // changed
     int invert_mode = 0;
     int flip_mode = 0;
     int flip_vertical = 0;
+    int rotation = 0;
     int redraw = 1;
 
     
@@ -65,13 +66,48 @@ int main(int argc, char *argv[]){ // changed
                     flip_vertical = !flip_vertical;
                     redraw = 1;
                 }
+                if(event.key.keysym.sym == SDLK_r){
+                    rotation = (rotation + 1) % 4;
+                    redraw = 1;
+                }
             }
         }
         if(redraw){
-            for(int y = 0; y < height; y++){
-                for(int x = 0; x < width; x++){
+            int out_w = (rotation == 1 || rotation == 3) ? height : width;
+            int out_h = (rotation == 1 || rotation == 3) ? width : height;
+
+            double r_scale = 1.0;
+            if(out_w > 1200) r_scale = 1200.0/out_w;
+            if(out_h * r_scale > 700) r_scale = 700.0/out_h;
+            SDL_SetWindowSize(pwindow, out_w * r_scale, out_h * r_scale);
+            pwinsurf = SDL_GetWindowSurface(pwindow);
+            
+            SDL_FreeSurface(psurface);
+            psurface = SDL_CreateRGBSurfaceWithFormat(0, out_w, out_h, 32, SDL_PIXELFORMAT_RGB888);
+            for(int y = 0; y < out_h; y++){
+                for(int x = 0; x < out_w; x++){
                     int src_x = flip_mode ? width - 1 - x: x;
                     int src_y = flip_vertical ? height - 1 - y: y;
+
+                    int fx = flip_mode ? out_w - 1 - x: x;
+                    int fy = flip_vertical ? out_h - 1 - y: y;
+
+                    if(rotation == 0){
+                        src_x = fx;
+                        src_y = fy;
+                    } 
+                    else if(rotation == 1){
+                        src_x = fy;
+                        src_y = height - 1 - fx;
+                    }
+                    else if(rotation == 2){
+                        src_x = width - 1 - fx;
+                        src_y = height - 1 - fy;
+                    }
+                    else{
+                        src_x = width - 1 - fy;
+                        src_y = fx;
+                    }
                     unsigned char *p = data + (src_y * width + src_x) * 3;
                     Uint8 r = p[0], g = p[1], b = p[2];
                     if(gray_mode) r = g = b = (r + g + b) / 3;
