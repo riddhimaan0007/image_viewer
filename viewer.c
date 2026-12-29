@@ -107,6 +107,11 @@ int main(int argc, char *argv[]){ // changed
                     if(contrast < 0.2) contrast = 0.2;
                     redraw = 1;
                 }
+                if(event.key.keysym.sym == SDLK_z){
+                    brightness = 0;
+                    contrast = 1.0;
+                    redraw = 1;
+                }
             }
         }
         if(redraw){
