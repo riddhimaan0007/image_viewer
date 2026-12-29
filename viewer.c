@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <SDL2/SDL.h>
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 
 int main(int argc, char *argv[]){ // changed
@@ -8,32 +10,13 @@ int main(int argc, char *argv[]){ // changed
         printf("Usage: viewer image.ppm\n");
         return 1;
     }
-    FILE *in = fopen(argv[1], "rb");
-    if(in == NULL){
+    int width, height, channels;
+    unsigned char *data = stbi_load(argv[1], &width, &height, &channels, 3);
+    if(data == NULL){
         printf("Could not open %s\n", argv[1]);
         return 1;
     }
-
-    char *pthroway = calloc(1000, sizeof(char));
-    // Read first line (specifier P3 or P6 - ignore here)
-    fgets(pthroway, 1000, in);
-    // Read second line (comment)
-    
-    // Read third line (dimensions: width / height)
-    char *pdimensions = calloc(1000, sizeof(char));
-    fgets(pdimensions, 1000, in);
-    // Read fourth line (max color value - ignore it)
-    fgets(pthroway, 1000, in);
-    free(pthroway);
-
-    int width = -1;
-    int height = -1;
-
-    sscanf(pdimensions, "%d %d\n", &width, &height);
-    free(pdimensions);
     printf("width = %d, height = %d\n", width, height);
-
-    
     
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -52,10 +35,6 @@ int main(int argc, char *argv[]){ // changed
     SDL_Rect pixel = (SDL_Rect){0,0,1,1};
     Uint32 color = 0;
     
-    unsigned char *data = malloc(width * height * 3);
-    fread(data, 1, width * height * 3, in);
-    fclose(in);
-
     int gray_mode = 0;
     int invert_mode = 0;
     int flip_mode = 0;
@@ -113,7 +92,7 @@ int main(int argc, char *argv[]){ // changed
         }
         SDL_Delay(10);
     }
-    free(data);
+    stbi_image_free(data);
 
     SDL_DestroyWindow(pwindow);                // added
     SDL_Quit();                                // added
