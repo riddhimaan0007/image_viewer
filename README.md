@@ -25,4 +25,5 @@ Convert other images with: ffmpeg -i photo.jpg image.ppm
 - b/n: increase / decrease brightness
 - c/x: increase / decrease contrast
 - z: reset brightness and contrast
+- Arrow keys: Panning during zoom
 - Esc: close
