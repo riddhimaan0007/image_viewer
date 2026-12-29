@@ -1,3 +1,5 @@
 *.exe
 *.ppm
 *.dll
+*.h
+*.png
