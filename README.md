@@ -13,3 +13,4 @@ A PPM image viewer written in C with SDL2.
     viewer image.ppm
 
 Convert other images with: ffmpeg -i photo.jpg image.ppm
+
