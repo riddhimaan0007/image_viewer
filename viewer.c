@@ -57,6 +57,7 @@ int main(int argc, char *argv[]){ // changed
     fclose(in);
 
     int gray_mode = 0;
+    int invert_mode = 0;
     int redraw = 1;
 
     
@@ -71,6 +72,10 @@ int main(int argc, char *argv[]){ // changed
                     gray_mode = !gray_mode;   // flip 0 <-> 1
                     redraw = 1;
                 }
+                if(event.key.keysym.sym == SDLK_i){
+                    invert_mode = !invert_mode;
+                    redraw = 1;
+                }
             }
         }
         if(redraw){
@@ -79,6 +84,12 @@ int main(int argc, char *argv[]){ // changed
                     unsigned char *p = data + (y * width + x) * 3;
                     Uint8 r = p[0], g = p[1], b = p[2];
                     if(gray_mode) r = g = b = (r + g + b) / 3;
+
+                    if(invert_mode){
+                        r = 255 - r;
+                        g = 255 - g;
+                        b = 255 - b;
+                    }
                     pixel.x = x;
                     pixel.y = y;
                     SDL_FillRect(psurface, &pixel, SDL_MapRGB(psurface->format, r, g, b));
