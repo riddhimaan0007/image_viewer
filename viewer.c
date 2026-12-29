@@ -141,15 +141,21 @@ int main(int argc, char *argv[]){ // changed
         if(redraw){
             int out_w = (rotation == 1 || rotation == 3) ? height : width;
             int out_h = (rotation == 1 || rotation == 3) ? width : height;
-
-            double r_scale = 1.0;
-            if(out_w > 1200) r_scale = 1200.0/out_w;
-            if(out_h * r_scale > 700) r_scale = 700.0/out_h;
-            SDL_SetWindowSize(pwindow, out_w * r_scale, out_h * r_scale);
-            pwinsurf = SDL_GetWindowSurface(pwindow);
+            if(psurface->w != out_w || psurface->h != out_h){
+                double r_scale = 1.0;
+                if(out_w > 1200) r_scale = 1200.0/out_w;
+                if(out_h * r_scale > 700) r_scale = 700.0/out_h;
+                SDL_SetWindowSize(pwindow, out_w * r_scale, out_h * r_scale);
+                pwinsurf = SDL_GetWindowSurface(pwindow);
             
-            SDL_FreeSurface(psurface);
-            psurface = SDL_CreateRGBSurfaceWithFormat(0, out_w, out_h, 32, SDL_PIXELFORMAT_RGB888);
+                SDL_FreeSurface(psurface);
+                psurface = SDL_CreateRGBSurfaceWithFormat(0, out_w, out_h, 32, SDL_PIXELFORMAT_RGB888);
+            }
+            
+            SDL_LockSurface(psurface);
+            Uint32 *dst = (Uint32 *)psurface->pixels;
+            int pitch = psurface->pitch / 4;
+
             for(int y = 0; y < out_h; y++){
                 for(int x = 0; x < out_w; x++){
                     int src_x = flip_mode ? width - 1 - x: x;
@@ -201,11 +207,11 @@ int main(int argc, char *argv[]){ // changed
                     g = (Uint8)gg;
                     b = (Uint8)bb;
 
-                    pixel.x = x;
-                    pixel.y = y;
-                    SDL_FillRect(psurface, &pixel, SDL_MapRGB(psurface->format, r, g, b));
+                    dst[y * pitch + x] = (r << 16) | (g << 8) | b;
+            
                 }
             }
+            SDL_UnlockSurface(psurface);
 
             int crop_w = (int)(out_w/zoom);
             int crop_h = (int)(out_h/zoom);
