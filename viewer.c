@@ -40,6 +40,7 @@ int main(int argc, char *argv[]){ // changed
     int flip_mode = 0;
     int flip_vertical = 0;
     int rotation = 0;
+    double zoom = 1.0;
     int redraw = 1;
 
     
@@ -68,6 +69,20 @@ int main(int argc, char *argv[]){ // changed
                 }
                 if(event.key.keysym.sym == SDLK_r){
                     rotation = (rotation + 1) % 4;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_EQUALS || event.key.keysym.sym == SDLK_KP_PLUS){
+                    zoom *= 1.25;
+                    if(zoom > 8.0) zoom = 8.0;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_MINUS || event.key.keysym.sym == SDLK_KP_MINUS){
+                    zoom /= 1.25;
+                    if(zoom < 0.25) zoom = 0.25;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_0){
+                    zoom = 1.0;
                     redraw = 1;
                 }
             }
@@ -122,7 +137,23 @@ int main(int argc, char *argv[]){ // changed
                     SDL_FillRect(psurface, &pixel, SDL_MapRGB(psurface->format, r, g, b));
                 }
             }
-            SDL_BlitScaled(psurface, NULL, pwinsurf, NULL);
+
+            int crop_w = (int)(out_w/zoom);
+            int crop_h = (int)(out_h/zoom);
+            if(crop_w > out_w) crop_w = out_w;
+            if(crop_h > out_h) crop_h = out_h;
+            if(crop_w < 1) crop_w = 1;
+            if(crop_h < 1) crop_h = 1;
+
+            SDL_Rect src_rect = {
+                (out_w - crop_w)/2,
+                (out_h - crop_h)/2,
+                crop_w,
+                crop_h
+            };
+
+            SDL_FillRect(pwinsurf, NULL, 0);
+            SDL_BlitScaled(psurface, &src_rect, pwinsurf, NULL);
             SDL_UpdateWindowSurface(pwindow);
             redraw = 0;
         }
