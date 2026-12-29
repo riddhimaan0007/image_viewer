@@ -14,3 +14,9 @@ A PPM image viewer written in C with SDL2.
 
 Convert other images with: ffmpeg -i photo.jpg image.ppm
 
+## Controls
+- G: grayscale
+- I: invert colours
+- F: flip horizontally
+- V: flip vertically
+- Esc: close
