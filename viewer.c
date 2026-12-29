@@ -43,6 +43,8 @@ int main(int argc, char *argv[]){ // changed
     double zoom = 1.0;
     int brightness = 0;
     double contrast = 1.0;
+    int pan_x = 0;
+    int pan_y = 0;
     int redraw = 1;
 
     
@@ -85,6 +87,8 @@ int main(int argc, char *argv[]){ // changed
                 }
                 if(event.key.keysym.sym == SDLK_0){
                     zoom = 1.0;
+                    pan_x = 0;
+                    pan_y = 0;
                     redraw = 1;
                 }
                 if(event.key.keysym.sym == SDLK_b){
@@ -110,6 +114,26 @@ int main(int argc, char *argv[]){ // changed
                 if(event.key.keysym.sym == SDLK_z){
                     brightness = 0;
                     contrast = 1.0;
+                    redraw = 1;
+                }
+
+                int step = (int)(40 / zoom);
+                if(step < 1) step = 1;
+
+                if(event.key.keysym.sym == SDLK_LEFT){
+                    pan_x -= step;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_RIGHT){
+                    pan_x += step;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_UP){
+                    pan_y -= step;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_DOWN){
+                    pan_y += step;
                     redraw = 1;
                 }
             }
@@ -190,9 +214,20 @@ int main(int argc, char *argv[]){ // changed
             if(crop_w < 1) crop_w = 1;
             if(crop_h < 1) crop_h = 1;
 
+            int src_x_off = (out_w - crop_w) / 2 + pan_x;
+            int src_y_off = (out_h - crop_h) / 2 + pan_y;
+
+            if(src_x_off < 0) src_x_off = 0;
+            if(src_y_off < 0) src_y_off = 0;
+            if(src_x_off > out_w - crop_w) src_x_off = out_w - crop_w;
+            if(src_y_off > out_h - crop_h) src_y_off = out_h - crop_h;
+
+            pan_x = src_x_off - (out_w - crop_w) / 2;
+            pan_y = src_y_off - (out_h - crop_h) / 2;
+
             SDL_Rect src_rect = {
-                (out_w - crop_w)/2,
-                (out_h - crop_h)/2,
+                src_x_off,
+                src_y_off,
                 crop_w,
                 crop_h
             };
