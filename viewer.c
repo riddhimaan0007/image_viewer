@@ -58,6 +58,8 @@ int main(int argc, char *argv[]){ // changed
 
     int gray_mode = 0;
     int invert_mode = 0;
+    int flip_mode = 0;
+    int flip_vertical = 0;
     int redraw = 1;
 
     
@@ -76,12 +78,22 @@ int main(int argc, char *argv[]){ // changed
                     invert_mode = !invert_mode;
                     redraw = 1;
                 }
+                if(event.key.keysym.sym == SDLK_f){
+                    flip_mode = !flip_mode;
+                    redraw = 1;
+                }
+                if(event.key.keysym.sym == SDLK_v){
+                    flip_vertical = !flip_vertical;
+                    redraw = 1;
+                }
             }
         }
         if(redraw){
             for(int y = 0; y < height; y++){
                 for(int x = 0; x < width; x++){
-                    unsigned char *p = data + (y * width + x) * 3;
+                    int src_x = flip_mode ? width - 1 - x: x;
+                    int src_y = flip_vertical ? height - 1 - y: y;
+                    unsigned char *p = data + (src_y * width + src_x) * 3;
                     Uint8 r = p[0], g = p[1], b = p[2];
                     if(gray_mode) r = g = b = (r + g + b) / 3;
 
