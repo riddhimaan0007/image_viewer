@@ -7,7 +7,7 @@
 
 int main(int argc, char *argv[]){ // changed
     if(argc != 2){
-        printf("Usage: viewer image.ppm\n");
+        printf("Usage: viewer <image_file>\n");
         return 1;
     }
     int width, height, channels;
@@ -30,10 +30,6 @@ int main(int argc, char *argv[]){ // changed
     SDL_Surface *pwinsurf = SDL_GetWindowSurface(pwindow);
     SDL_Surface *psurface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_RGB888);
 
-    
-
-    SDL_Rect pixel = (SDL_Rect){0,0,1,1};
-    Uint32 color = 0;
     
     int gray_mode = 0;
     int invert_mode = 0;
@@ -151,15 +147,15 @@ int main(int argc, char *argv[]){ // changed
                 SDL_FreeSurface(psurface);
                 psurface = SDL_CreateRGBSurfaceWithFormat(0, out_w, out_h, 32, SDL_PIXELFORMAT_RGB888);
             }
-            
+
             SDL_LockSurface(psurface);
             Uint32 *dst = (Uint32 *)psurface->pixels;
             int pitch = psurface->pitch / 4;
 
             for(int y = 0; y < out_h; y++){
                 for(int x = 0; x < out_w; x++){
-                    int src_x = flip_mode ? width - 1 - x: x;
-                    int src_y = flip_vertical ? height - 1 - y: y;
+                    int src_x;
+                    int src_y;
 
                     int fx = flip_mode ? out_w - 1 - x: x;
                     int fy = flip_vertical ? out_h - 1 - y: y;
