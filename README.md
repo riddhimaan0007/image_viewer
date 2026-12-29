@@ -19,4 +19,10 @@ Convert other images with: ffmpeg -i photo.jpg image.ppm
 - I: invert colours
 - F: flip horizontally
 - V: flip vertically
+- R: 90 Degree Clockwise rotation
+- +/- Centre zoom / zoom out
+- 0: reset zoom
+- b/n: increase / decrease brightness
+- c/x: increase / decrease contrast
+- z: reset brightness and contrast
 - Esc: close
